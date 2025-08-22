@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<head>
+  <title>Lista de Tareas</title>
+  <style>
+    /* Estilos */
+    body { font-family: "Century gothic"; margin: 20px; }
+    #taskList li { margin: 5px 0; }
+    .completed { text-decoration: line-through; color: gray; } /* tarea completada */
+  </style>
+</head>
+<body>
+  <h1>Lista de Tareas</h1>
+  <p>Aquí verás las tareas que tienes que realizar</p>
+  <!-- Campo para escribir tareas nuevas -->
+  <input id="taskInput" type="text" placeholder="Escribe una tarea...">
+  <button onclick="addTask()">Añadir</button>
+
+  <!-- Lista donde aparecerán las tareas -->
+  <ul id="taskList"></ul>
+
+  <!-- Contador de completadas e incompletas -->
+  <p id="count"></p>
+
+  <script>
+    // Arreglo para guardar las tareas
+    let tasks = [];
+
+    // Función para volver a poner las tareas en pantalla
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = ''; // limpiar lista
+      let completed = 0;   // contador de tareas completadas
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.textContent = task.text;
+
+        if (task.done) li.classList.add('completed'); // marcar si está hecha
+
+        // Para marcar/desmarcar tarea
+        const toggleBtn = document.createElement('button');
+        toggleBtn.textContent = task.done ? 'Desmarcar' : 'Completar';
+        toggleBtn.onclick = () => {
+          tasks[index].done = !tasks[index].done; // cambiar estado
+          renderTasks(); // volver a poner tareas
+        };
+
+        // Editar tarea
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Editar';
+        editBtn.onclick = () => {
+          const nuevo = prompt('Editar tarea:', task.text);
+          if (nuevo) tasks[index].text = nuevo; // actualizar texto
+          renderTasks();
+        };
+
+        // Eliminar tarea
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Eliminar';
+        deleteBtn.onclick = () => {
+          tasks.splice(index, 1); // eliminar tarea del arreglo
+          renderTasks();
+        };
+
+        // Agregar botones a la lista <li>
+        li.append(' ', toggleBtn, ' ', editBtn, ' ', deleteBtn);
+        list.appendChild(li);
+
+        if (task.done) completed++;
+      });
+
+      // Mostrar resumen
+      document.getElementById('count').textContent =
+        `Completadas: ${completed}, Incompletas: ${tasks.length - completed}`;
+    }
+
+    // Agregar nueva tarea
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (input.value.trim() !== '') { // evitar strings vacíos
+        tasks.push({ text: input.value, done: false });
+        input.value = ''; // limpiar input
+        renderTasks();
+      }
+    }
+  </script>
+</body>
+</html>
